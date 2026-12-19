@@ -1,0 +1,92 @@
+.diag-trigger, .site-diagnosis button {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-strong);
+  border-radius: 6px;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.diag-trigger:hover, .site-diagnosis button:hover { background: var(--accent-soft-strong); }
+.site-diagnosis {
+  margin: 0;
+  margin-inline-start: auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(440px, 100vw);
+  max-width: 100vw;
+  background: var(--bg);
+  color: var(--text);
+  border: none;
+  border-inline-start: 1px solid var(--border);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  box-shadow: 0 0 40px #0003;
+}
+.site-diagnosis::backdrop { background: #0006; }
+.site-diagnosis header, .diag-evidence div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.site-diagnosis header {
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  position: sticky;
+  top: 0;
+}
+.site-diagnosis h2 { color: var(--text-heading); font-size: 18px; }
+.site-diagnosis h3 { font-size: 15px; color: var(--text-strong); }
+.site-diagnosis header button { font-size: 22px; padding: 0 9px; }
+.site-diagnosis header div { max-width: 82%; }
+.site-diagnosis main, .site-diagnosis section, .site-diagnosis form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 18px;
+}
+.site-diagnosis section { border-radius: 10px; background: var(--bg-panel); border: 1px solid var(--border); }
+.site-diagnosis .diag-summary { background: var(--accent-soft); border-color: var(--accent-soft-strong); }
+.diag-evidence b { font-variant-numeric: tabular-nums; color: var(--text-strong); }
+.site-diagnosis small, .site-diagnosis bdi { color: var(--text-muted); font-size: 12px; }
+.site-diagnosis hr { border: none; border-top: 1px solid var(--border); }
+.site-diagnosis [role=alert] { color: var(--red); }
+.site-diagnosis button.primary { color: white; background: var(--accent-strong); padding: 10px; }
+.site-diagnosis button.primary:hover { background: var(--accent-strong-hover); }
+.site-diagnosis form { padding: 4px 0; }
+.site-diagnosis input, .site-diagnosis pre {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+}
+.site-diagnosis pre { white-space: pre-wrap; max-height: 230px; overflow: auto; font-size: 12px; }
+.resource-actions { display: flex; gap: 8px; align-items: center; }
+.sp-dash-header, .monitor-header, .monitor-controls, .resource-actions { flex-wrap: wrap; row-gap: 8px; }
+.diag-trigger { white-space: nowrap; }
+.resource-advice { padding-inline-start: 18px; }
+.resource-advice li + li { margin-top: 6px; }
+.diag-evidence .resource-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+.resource-row progress { appearance: none; width: 100%; height: 5px; border: 0; }
+.resource-row progress::-webkit-progress-bar { background: var(--bg-subtle); border-radius: 4px; }
+.resource-row progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; }
+.resource-row.high progress::-webkit-progress-value { background: var(--yellow); }
+.diag-evidence .high b { color: var(--yellow); }
+.sidebar-footer { display: grid; gap: 5px; }
+.ai-profile, .ai-key-actions, .ai-key-choice { display: flex; gap: 10px; align-items: center; }
+.ai-profile { justify-content: space-between; flex-wrap: wrap; }
+.ai-profile strong { font-size: 17px; }
+.ai-key-actions button { flex: 1; }
+.site-diagnosis .ai-key-choice input { width: 16px; height: 16px; accent-color: var(--accent-strong); }
+.site-diagnosis input[type=password] { display: block; margin-top: 7px; }
+.site-diagnosis .has-key { color: var(--green); }
+.site-diagnosis button.ai-danger { color: var(--red); background: var(--red-soft); border-color: var(--red-soft-strong); }
+.site-diagnosis button:disabled { opacity: .55; cursor: not-allowed; }
+.ai-countdown { font-variant-numeric: tabular-nums; }
+.site-diagnosis .ai-countdown[data-urgent=true], .fleet-risk .ai-countdown[data-urgent=true] { color: var(--yellow); }

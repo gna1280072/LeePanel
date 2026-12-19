@@ -1,4 +1,5 @@
 mod audit;
+mod ai;
 mod config;
 mod credentials;
 mod db;
@@ -76,6 +77,19 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            ai::ai_collect, ai::ai_resources, ai::ai_certificate, ai::ai_analyze, ai::ai_cancel,
+            ai::chat::ai_chat_preview, ai::inspection::ai_inspect,
+            ai::inspection::guide::ai_guide, ai::inspection::guide::ai_guide_analysis,
+            ai::history::ai_history, ai::history::ai_clear_history,
+            ai::alerts::ai_alert_state, ai::alerts::ai_alert_check,
+            ai::alerts::analysis::ai_alert_analysis,
+            ai::alerts::incident::ai_incident_review,
+            ai::alerts::knowledge::ai_knowledge,
+            ai::alerts::daily::ai_daily_report, ai::alerts::daily::ai_daily_export,
+            ai::alerts::overview::ai_server_overview,
+            ai::alerts::overview::risk::ai_fleet_analysis,
+            ai::keys::ai_key_status, ai::keys::ai_key_save, ai::keys::ai_key_delete,
+            ai::keys::ai_key_test,
             // SSH
             commands::ssh::ssh_connect, commands::ssh::ssh_input, commands::ssh::ssh_resize, commands::ssh::ssh_disconnect,
             commands::ssh::ssh_get_cwd, commands::ssh::ssh_list_dir, commands::ssh::ssh_stat_file, commands::ssh::ssh_read_file, commands::ssh::ssh_write_file,

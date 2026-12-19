@@ -1,0 +1,89 @@
+.ops-workbench {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  flex: 0 0 auto;
+  gap: 16px;
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.wb-line, .wb-scope, .wb-links, .wb-event {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.wb-line { justify-content: space-between; }
+.wb-heading > div, .wb-actions > h3 { margin-inline-end: auto; }
+.wb-heading h2 { font-size: 22px; color: var(--text-heading); }
+.wb-line h3 { font-size: 15px; color: var(--text-strong); }
+.wb-line small, .wb-card > small, .wb-item > small, .wb-event small, .wb-meters small {
+  color: var(--text-muted); font-size: 12px; font-weight: 400; line-height: 1.55;
+}
+.wb-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 13px;
+  padding: 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.wb-button, .wb-event button, .wb-scope input, .wb-link, .wb-links button, .wb-events select {
+  font: inherit; color: var(--text); background: var(--bg-panel); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 12px; min-width: 0; max-width: 100%; cursor: pointer;
+}
+.wb-link, .wb-links button, .wb-event .wb-link {
+  padding: 3px 0; border: none; background: transparent; color: var(--accent); text-align: start;
+}
+.wb-link:hover, .wb-links button:hover { text-decoration: underline; }
+.wb-button:hover:not(:disabled) { color: var(--accent); border-color: var(--accent); }
+.wb-button:disabled { cursor: default; opacity: .55; }
+.wb-primary, .wb-primary:hover:not(:disabled) { background: var(--accent-strong); border-color: var(--accent-strong); color: white; }
+.wb-primary:hover:not(:disabled) { background: var(--accent-strong-hover); }
+.wb-health .wb-status { margin-inline-end: auto; color: var(--text-muted); }
+.wb-meters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+.wb-meters > div { display: grid; align-content: end; gap: 7px; font-variant-numeric: tabular-nums; }
+.wb-meters span { color: var(--text-muted); }
+.wb-meters b { font-size: 22px; font-weight: 600; color: var(--text-strong); }
+.wb-meters small { min-height: 1.55em; }
+.wb-track { position: relative; height: 6px; border-radius: 6px; background: var(--bg-subtle); }
+.wb-track i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.wb-track em { position: absolute; top: -2px; width: 1px; height: 10px; background: var(--text-muted); }
+.wb-meters [data-warn=true] i { background: var(--yellow); }
+.wb-line [data-good=true], .wb-kind[data-kind=recovered] { color: var(--green); }
+.wb-line [data-warn=true], .wb-meters [data-warn=true] b { color: var(--yellow); }
+.wb-scope { align-items: end; }
+.wb-scope label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--text-muted); min-width: 0; }
+.wb-scope input { flex: 1; min-width: min(100%, 190px); cursor: text; }
+.wb-scope [role=alert], .wb-kind[data-kind=fired] { color: var(--red); }
+.wb-scope .wb-link { align-self: center; }
+.wb-count { font-size: 20px; font-variant-numeric: tabular-nums; }
+.wb-area, .wb-item, .wb-event { padding-top: 12px; border-top: 1px solid var(--border); }
+.wb-item { display: grid; gap: 5px; }
+.wb-item bdi { font-variant-numeric: tabular-nums; }
+.wb-event small { margin-inline-start: auto; }
+.wb-kind { color: var(--yellow); min-width: 4em; }
+.wb-events select { padding: 5px 10px; }
+.wb-events > .wb-button { justify-self: center; }
+@container (max-width: 750px) {
+  .wb-grid { grid-template-columns: minmax(0, 1fr); }
+  .wb-meters { grid-template-columns: repeat(auto-fit, minmax(min(110px, 100%), 1fr)); gap: 12px; }
+  .wb-heading > div { width: 100%; }
+  .wb-card { padding: 14px; }
+  .wb-event small { margin-inline-start: 0; }
+}
+@container (max-width: 430px) {
+  .wb-heading, .wb-actions, .wb-scope { gap: 8px; }
+  .wb-button { padding: 7px 9px; }
+  .wb-heading h2 { font-size: 18px; }
+  .wb-meters b { font-size: 18px; }
+  .wb-scope label, .wb-actions > h3 { width: 100%; }
+}

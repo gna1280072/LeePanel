@@ -1,0 +1,37 @@
+.alert-entry b { margin-inline-start: auto; font-size: 12px; color: var(--green); }
+.alert-entry b[data-warning=true] { color: var(--red); }
+.alert-center header { z-index: 1; }
+.alert-center .alert-target, .alert-center .alert-rules { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.alert-center .alert-rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.alert-center label { display: grid; gap: 5px; font-size: 13px; }
+.alert-center .alert-target button { min-height: 38px; }
+.alert-center .alert-event { display: grid; gap: 4px; padding-top: 9px; border-top: 1px solid var(--border); }
+.alert-center .alert-line, .alert-center .alert-event > div, .alert-center .alert-actions {
+  display: flex; gap: 8px; justify-content: space-between; align-items: center; flex-wrap: wrap;
+}
+.alert-event[data-kind=fired] b { color: var(--red); }
+.alert-event[data-kind=recovered] b { color: var(--green); }
+.alert-center .alert-actions button { flex: 1 1 auto; }
+.alert-center .alert-line select { color: var(--text); }
+.alert-center input:disabled { opacity: .7; }
+.alert-center main section { gap: 10px; }
+.alert-center summary { cursor: pointer; color: var(--accent); }
+.alert-center details .alert-line { padding-top: 6px; }
+.alert-center .alert-analyze { justify-self: end; padding: 4px 10px; }
+.alert-center .alert-event > .alert-links { justify-content: flex-end; }
+.incident-review .site-logs-select { max-width: 100%; min-width: 0; }
+.incident-list { list-style: none; max-height: min(50dvh, 480px); overflow-y: auto; padding-inline: 6px 4px; }
+.incident-list li {
+  position: relative; display: grid; gap: 3px; border-inline-start: 2px solid var(--border);
+  padding: 8px 12px 12px; font-variant-numeric: tabular-nums;
+}
+.incident-list li::before {
+  content: ''; position: absolute; inset-inline-start: -5px; top: 14px;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+}
+.incident-list li[data-primary=true] { background: var(--accent-soft); }
+.incident-list li[data-kind=fired]::before { background: var(--red); }
+.incident-list li[data-kind=recovered]::before { background: var(--green); }
+.incident-list li[data-kind=adjusted]::before { background: var(--yellow); }
+.incident-list li span { font-size: 12px; color: var(--yellow); }
+.alert-analysis-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; scroll-margin-top: 104px; }

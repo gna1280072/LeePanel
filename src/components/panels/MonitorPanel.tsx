@@ -26,12 +26,13 @@ interface ProcessInfo {
 }
 
 interface MonitorPanelProps {
+  check?: React.ReactNode
   sessionId: string | null
 }
 
 const REFRESH_INTERVALS = [3, 5, 10, 30]
 
-export default function MonitorPanel({ sessionId }: MonitorPanelProps) {
+export default function MonitorPanel({ sessionId, check }: MonitorPanelProps) {
   const { t } = useTranslation()
   const [data, setData] = useState<MonitorData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -89,6 +90,7 @@ export default function MonitorPanel({ sessionId }: MonitorPanelProps) {
         <h2>{t('monitor.title')}</h2>
         <div className="monitor-controls">
           {data && <span className="monitor-uptime">{data.uptime}</span>}
+          {check}
           <label className="monitor-auto">
             <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} />
             {t('monitor.auto')}

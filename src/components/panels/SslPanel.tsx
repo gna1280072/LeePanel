@@ -5,6 +5,7 @@ import { open as openUrl } from '@tauri-apps/plugin-shell'
 import { open as openFile } from '@tauri-apps/plugin-dialog'
 import { readTextFile } from '@tauri-apps/plugin-fs'
 import { useTranslation } from 'react-i18next'
+import CertificateDiagnosis from '../assistant/CertificateDiagnosis'
 
 interface SiteInfo {
   domain: string
@@ -50,6 +51,7 @@ interface SslPrecheck {
 }
 
 interface SslPanelProps {
+  active?: boolean
   sessionId: string | null
 }
 
@@ -61,7 +63,7 @@ interface SslLog {
 
 const PEM_FILTERS = [{ name: 'PEM', extensions: ['pem', 'crt', 'cer', 'key', 'txt'] }]
 
-export default function SslPanel({ sessionId }: SslPanelProps) {
+export default function SslPanel({ sessionId, active }: SslPanelProps) {
   const { t } = useTranslation()
   const [sites, setSites] = useState<SiteInfo[]>([])
   const [infos, setInfos] = useState<Record<string, SslCertInfo>>({})
@@ -249,6 +251,7 @@ export default function SslPanel({ sessionId }: SslPanelProps) {
               </div>
 
               <div className="site-card-actions">
+                {active && site.ssl && site.enabled && !busy && <CertificateDiagnosis sessionId={sessionId} domain={site.domain} />}
                 {!site.ssl && (
                   <button
                     className="svc-cfg-btn primary"

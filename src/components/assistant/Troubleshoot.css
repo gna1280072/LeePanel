@@ -1,0 +1,22 @@
+.guide header { z-index: 1; }
+.guide header > div { flex: 1; }
+.guide label { display: grid; gap: 6px; }
+.guide button:disabled { opacity: .55; cursor: default; }
+.guide-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.guide-options button { text-align: start; background: var(--bg-panel); color: var(--text); border-color: var(--border); min-height: 46px; }
+.guide-options button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.guide-options button:last-child { grid-column: 1 / -1; }
+.guide-heading, .guide-progress, .guide-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.guide-heading { justify-content: space-between; }
+.guide-progress progress { accent-color: var(--accent); min-width: 32px; height: 7px; flex: 1; }
+.guide .guide-step { padding: 13px; gap: 8px; }
+.guide-step[data-next=true] { border-color: var(--accent); }
+.guide-row > b { color: var(--accent); background: var(--accent-soft); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
+.guide-row > div { flex: 1 1 100px; min-width: 0; }
+.guide-row small { display: block; }
+.guide-row [data-state=attention] { color: var(--yellow); }
+.guide-row [data-state=normal] { color: var(--green); }
+.guide summary { color: var(--accent); font-size: 12px; cursor: pointer; }
+.guide .inspection-card { padding: 10px; margin-top: 8px; }
+.guide .ai-key-choice { display: flex; }
+.guide .alert-analysis-result { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; scroll-margin-top: 100px; }

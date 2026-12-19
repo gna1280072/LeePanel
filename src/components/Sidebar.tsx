@@ -3,6 +3,9 @@ import { invoke } from '../sudoPrompt'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useTranslation } from 'react-i18next'
 import AuditLogDialog from './AuditLogDialog'
+import AiSettings from './assistant/AiSettings'
+import FleetOverview from './assistant/FleetOverview'
+import { fleetHosts, type FleetSession } from './assistant/fleet'
 
 interface Connection {
   id: string
@@ -52,6 +55,8 @@ interface NewConnectionData {
 }
 
 interface SidebarProps {
+  sessions: FleetSession[]
+  onActivate: (id: string) => void
   onSelect: (conn: Connection) => void
   onConnect: (conn: Connection) => void
   onNew: () => void
@@ -69,7 +74,7 @@ interface ContextMenu {
   conn: Connection
 }
 
-export default function Sidebar({ onSelect, onConnect, onNew, onCreateConnection, refreshKey, connectedIds, connectingServerId, activeConfigId, onManageHostKeys }: SidebarProps) {
+export default function Sidebar({ onSelect, onConnect, onNew, onCreateConnection, refreshKey, connectedIds, connectingServerId, activeConfigId, onManageHostKeys, sessions, onActivate }: SidebarProps) {
   const { t, i18n } = useTranslation()
   const [connections, setConnections] = useState<Connection[]>([])
   const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null)
@@ -85,6 +90,8 @@ export default function Sidebar({ onSelect, onConnect, onNew, onCreateConnection
   const [hasCheckedEmpty, setHasCheckedEmpty] = useState(false)
   const [langDropdownOpen, setLangDropdownOpen] = useState(false)
   const [showAudit, setShowAudit] = useState(false)
+  const [showAiSettings, setShowAiSettings] = useState(false)
+  const [showFleet, setShowFleet] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   const langRef = useRef<HTMLDivElement>(null)
 
@@ -255,6 +262,20 @@ export default function Sidebar({ onSelect, onConnect, onNew, onCreateConnection
           +
         </button>
       </div>
+      <button className="fleet-entry" onClick={() => setShowFleet(true)} title={t('fleet.hint')}>
+        <span>▦</span> {t('fleet.title')}
+      </button>
+      {showFleet && <FleetOverview
+        hosts={fleetHosts(connections, sessions, new Set(connectedIds), connectingServerId)}
+        onClose={() => setShowFleet(false)}
+        onOpen={host => {
+          setShowFleet(false)
+          if (host.status === 'connected') onActivate(host.id)
+          else if (host.status === 'offline') {
+            const conn = connections.find(c => c.id === host.id)
+            if (conn) onConnect(conn)
+          }
+        }} />}
       <div className="connection-list">
         {connections.length === 0 && (
           <p className="empty-hint">{t('sidebar.clickToAdd')}</p>
@@ -312,6 +333,9 @@ export default function Sidebar({ onSelect, onConnect, onNew, onCreateConnection
       </div>
 
       <div className="sidebar-footer">
+        <button className="btn-host-keys" onClick={() => setShowAiSettings(true)}>
+          ✦ {t('aiSettings.title')}
+        </button>
         {onManageHostKeys && (
           <button className="btn-host-keys" onClick={onManageHostKeys}>
             🔐 {t('sidebar.hostKeys')}
@@ -322,7 +346,7 @@ export default function Sidebar({ onSelect, onConnect, onNew, onCreateConnection
         </button>
       </div>
 
-      {/* Audit Log Dialog */}
+      {showAiSettings && <AiSettings onClose={() => setShowAiSettings(false)} />}
       <AuditLogDialog open={showAudit} onClose={() => setShowAudit(false)} />
 
       {/* Context Menu */}

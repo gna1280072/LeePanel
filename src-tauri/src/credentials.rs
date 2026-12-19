@@ -21,6 +21,9 @@ pub enum CredKind {
     /// sudo 密码（权限模型 v8）：仅存钥匙串，明文永不落库；
     /// auth_mode='sudo' 且 sudo_password_mode='keyring' 时连接自动加载到会话缓存。
     SudoPassword,
+    // App-wide. Never include in SSH credential IPC or connection cleanup.
+    QwenBeijing,
+    DeepSeek,
 }
 
 impl CredKind {
@@ -29,6 +32,8 @@ impl CredKind {
             CredKind::Password => "password",
             CredKind::Passphrase => "passphrase",
             CredKind::SudoPassword => "sudo_password",
+            CredKind::QwenBeijing => "qwen_beijing",
+            CredKind::DeepSeek => "deepseek",
         }
     }
 }

@@ -1,0 +1,37 @@
+.sp-nav { overflow-y: auto; }
+.sp-nav-item.ops-chat-entry { color: var(--accent); font-weight: 600; }
+.ops-chat { width: min(490px, 100vw); }
+.ops-chat header { z-index: 1; }
+.ops-chat .chat-hint { color: var(--text-muted); font-size: 13px; }
+.ops-chat article, .chat-compose { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); scroll-margin-top: 112px; }
+.ops-chat .chat-question {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft-strong);
+  border-radius: 14px 14px 3px 14px;
+  padding: 10px 14px;
+  margin-inline-start: auto;
+  max-width: 92%;
+  white-space: pre-wrap;
+}
+.ops-chat article section { gap: 9px; border-radius: 3px 14px 14px; }
+.ops-chat summary { color: var(--accent); cursor: pointer; font-size: 13px; }
+.chat-controls, .chat-suggestions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.chat-controls small { margin-inline-end: auto; }
+.ops-chat .chat-suggestions button { text-align: start; border-radius: 14px; }
+.chat-compose { padding-top: 16px; border-top: 1px solid var(--border); }
+.chat-compose label:not(.ai-key-choice) { display: grid; gap: 6px; }
+.chat-compose .site-logs-select { width: 100%; max-width: none; }
+.chat-compose textarea {
+  width: 100%;
+  min-height: 86px;
+  max-height: 35vh;
+  padding: 12px;
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.chat-compose textarea:focus { outline: 1px solid var(--accent); }
+.ops-chat .primary { min-height: 40px; }

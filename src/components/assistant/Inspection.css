@@ -1,0 +1,49 @@
+.inspection-counts { display: flex; gap: 12px; flex-wrap: wrap; }
+.inspection-counts b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.inspection-counts span, .inspection-card [data-state] { color: var(--text-muted); }
+.inspection-counts [data-state=normal], .inspection-card [data-state=normal] { color: var(--green); }
+.inspection-counts [data-state=attention], .inspection-card [data-state=attention] { color: var(--yellow); }
+.inspection-card[data-state=attention] { border-inline-start: 3px solid var(--yellow); }
+.inspection-card > div:first-child { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.inspection-card > div { flex-wrap: wrap; }
+.inspection-card b { font-variant-numeric: tabular-nums; }
+.site-diagnosis .inspection-card { gap: 9px; }
+.inspection-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.inspection-tabs button[aria-pressed=true] { background: var(--accent-strong); color: white; }
+.history-heading, .history-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.history-actions { justify-content: flex-end; }
+.history-actions p { width: 100%; }
+.history-view label { display: grid; gap: 5px; }
+.history-view .site-logs-select { max-width: 100%; min-width: 0; }
+.history-issue { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.history-issue b { color: var(--yellow); }
+.history-bars {
+  display: flex;
+  gap: 2px;
+  height: 92px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(transparent 49%, var(--border) 50%, transparent 51%);
+}
+.history-bars button {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 3px 3px 0 0;
+  background: transparent;
+  color: var(--text-muted);
+}
+.history-bars button span {
+  width: 100%;
+  max-width: 32px;
+  min-height: 2px;
+  background: var(--accent);
+  opacity: .45;
+  border-radius: 3px 3px 0 0;
+}
+.history-bars button[data-compare=true] span { opacity: .75; }
+.history-bars button[aria-pressed=true] { background: var(--accent-soft); outline: 1px solid var(--accent); }
+.history-bars button[aria-pressed=true] span { opacity: 1; }

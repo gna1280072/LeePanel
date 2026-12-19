@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { invoke } from '../../sudoPrompt'
+import SiteDiagnosis from '../assistant/SiteDiagnosis'
+import Inspection from '../assistant/Inspection'
 import { useTranslation } from 'react-i18next'
 
 interface SiteInfo {
@@ -19,6 +21,7 @@ interface SiteLogInfo {
 }
 
 interface SiteLogsPanelProps {
+  active?: boolean
   sessionId: string | null
 }
 
@@ -29,7 +32,7 @@ function formatSize(bytes: number): string {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`
 }
 
-export default function SiteLogsPanel({ sessionId }: SiteLogsPanelProps) {
+export default function SiteLogsPanel({ sessionId, active }: SiteLogsPanelProps) {
   const { t } = useTranslation()
   const [sites, setSites] = useState<SiteInfo[]>([])
   const [sitesLoading, setSitesLoading] = useState(true)
@@ -152,6 +155,8 @@ export default function SiteLogsPanel({ sessionId }: SiteLogsPanelProps) {
             ))}
           </select>
 
+          {active && selectedSite && <SiteDiagnosis key={selectedSite} sessionId={sessionId} domain={selectedSite} />}
+          {active && selectedSite && <Inspection key={sessionId + ':' + selectedSite} sessionId={sessionId} name={selectedSite} domain={selectedSite} />}
           {logs.length > 0 && (
             <select
               className="site-logs-select"

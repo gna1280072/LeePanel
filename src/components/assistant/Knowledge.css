@@ -1,0 +1,19 @@
+.case-card {
+  display: grid; gap: 5px; padding: 12px; border-radius: 8px;
+  background: var(--bg); border: 1px solid var(--border);
+}
+.case-note {
+  white-space: pre-wrap; overflow-wrap: anywhere; max-height: 220px; overflow-y: auto;
+  line-height: 1.6; font-size: 13px;
+}
+.alert-center .case-select {
+  display: flex; gap: 8px; align-items: center; color: var(--accent);
+  padding-top: 6px; border-top: 1px solid var(--border); cursor: pointer;
+}
+.case-select input[type=checkbox] { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--accent); }
+.case-editor textarea {
+  font: inherit; padding: 10px; background: var(--bg-panel); color: var(--text); line-height: 1.55;
+  border: 1px solid var(--border); border-radius: 8px; resize: vertical;
+}
+.case-editor textarea, .case-editor input { width: 100%; min-width: 0; }
+.knowledge button:disabled, .case-matches button:disabled { cursor: default; opacity: .6; }

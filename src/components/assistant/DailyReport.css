@@ -1,0 +1,36 @@
+.daily-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 6px;
+}
+.daily-controls button:disabled { opacity: .45; cursor: default; }
+.report-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.report-periods button { padding: 8px 5px; overflow-wrap: anywhere; }
+.report-periods button[aria-pressed=true] { color: white; background: var(--accent-strong); }
+.period-chart .site-logs-select { min-width: 0; max-width: 100%; }
+.period-bars {
+  display: flex; gap: 2px; height: 94px; border-bottom: 1px solid var(--border);
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--border) calc(25% - 1px) 25%);
+}
+.period-bars button {
+  flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 3px 3px 0 0;
+  display: flex; align-items: end; justify-content: center; background: none; color: var(--text-muted);
+}
+.period-bars button[aria-pressed=true] { background: var(--accent-soft); outline: 1px solid var(--accent); }
+.period-bars button span { width: 100%; max-width: 30px; min-height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }
+.period-bars button span[data-alert=true] { background: var(--yellow); }
+.period-axis { display: flex; gap: 6px; justify-content: space-between; }
+.period-detail { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 380px) {
+  .daily-controls { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .daily-controls button:last-child { grid-column: 1 / -1; }
+  .period-bars { gap: 1px; }
+}
+.daily-controls input { min-width: 0; font: inherit; color-scheme: light dark; }
+.daily-rows { display: grid; gap: 10px; font-variant-numeric: tabular-nums; }
+.daily-summary .daily-rows { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+.daily-summary .daily-rows .alert-line { display: grid; gap: 3px; }
+.daily-summary b { font-size: 20px; color: var(--text-strong); }
+.daily-block .daily-rows > div + div { border-top: 1px solid var(--border); padding-top: 8px; }
+.daily-block .daily-rows small { display: block; margin-top: 4px; }
+.daily-report .alert-line > b { font-weight: 600; }

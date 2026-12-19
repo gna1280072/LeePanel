@@ -46,6 +46,7 @@ interface ServiceStatus {
 }
 
 interface DashboardProps {
+  check?: React.ReactNode
   sessionId: string | null
   onNavigate?: (section: string) => void
 }
@@ -62,7 +63,7 @@ function percentBar(used: number, total: number): { percent: number; color: stri
   return { percent: pct, color }
 }
 
-export default function Dashboard({ sessionId, onNavigate }: DashboardProps) {
+export default function Dashboard({ sessionId, onNavigate, check }: DashboardProps) {
   const { t } = useTranslation()
   const [sysInfo, setSysInfo] = useState<SystemInfo | null>(null)
   const [services, setServices] = useState<ServiceStatus[]>([])
@@ -138,6 +139,7 @@ export default function Dashboard({ sessionId, onNavigate }: DashboardProps) {
       <div className="sp-error">
         <p>{t('common.failedToLoad', { error })}</p>
         <button className="sp-retry-btn" onClick={fetchData}>{t('common.retry')}</button>
+        {check}
       </div>
     )
   }
@@ -174,9 +176,12 @@ export default function Dashboard({ sessionId, onNavigate }: DashboardProps) {
           )}
           <p className="sp-dash-welcome">{t('dashboard.welcome')} {appVersion && <span style={{ fontSize: 13, color: 'var(--text-muted)' }}>v{appVersion}</span>}</p>
         </div>
-        <button className="sp-refresh-btn" onClick={fetchData} disabled={loading}>
-          {loading ? t('common.refreshing') : t('common.refresh')}
-        </button>
+        <div className="resource-actions">
+          {check}
+          <button className="sp-refresh-btn" onClick={fetchData} disabled={loading}>
+            {loading ? t('common.refreshing') : t('common.refresh')}
+          </button>
+        </div>
       </div>
 
       {/* About LeePanel Card */}

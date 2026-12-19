@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { Fragment, useState, useEffect, useRef, useCallback } from 'react'
 import { invoke } from '../sudoPrompt'
 import { useTranslation } from 'react-i18next'
 import { open } from '@tauri-apps/plugin-shell'
@@ -9,6 +9,12 @@ import NginxPanel from './panels/NginxPanel'
 import SitesPanel from './panels/SitesPanel'
 import SslPanel from './panels/SslPanel'
 import MonitorPanel from './panels/MonitorPanel'
+import ResourceDiagnosis from './assistant/ResourceDiagnosis'
+import Inspection from './assistant/Inspection'
+import OpsChat from './assistant/OpsChat'
+import AlertCenter, { type AlertHandle } from './assistant/AlertCenter'
+import Workbench from './assistant/Workbench'
+import Troubleshoot from './assistant/Troubleshoot'
 import FirewallPanel from './panels/FirewallPanel'
 import PortPanel from './panels/PortPanel'
 import TwoFaPanel from './panels/TwoFaPanel'
@@ -26,7 +32,7 @@ import type { TerminalHandle } from './Terminal'
 import QuickCommandsBar from './QuickCommandsBar'
 import FileBrowser, { type FileBrowserHandle } from './FileBrowser'
 
-type PanelSection = 'dashboard' | 'terminal' | 'files' | 'software' | 'nginx' | 'php' | 'sites' | 'logs' | 'ssl' | 'monitor' | 'firewall' | 'port' | '2fa' | 'tunnel' | 'bbr' | 'docker' | 'database' | 'redis' | 'update' | 'settings' | 'discussions'
+type PanelSection = 'dashboard' | 'workbench' | 'terminal' | 'files' | 'software' | 'nginx' | 'php' | 'sites' | 'logs' | 'ssl' | 'monitor' | 'firewall' | 'port' | '2fa' | 'tunnel' | 'bbr' | 'docker' | 'database' | 'redis' | 'update' | 'settings' | 'discussions'
 
 interface AppSettings {
   auto_reconnect: boolean
@@ -42,6 +48,8 @@ interface AppSettings {
 }
 
 interface ServerPanelProps {
+  serverName?: string
+  isCurrent?: boolean
   sessionId: string | null
   connHost?: string
   connUsername?: string
@@ -58,6 +66,7 @@ interface ServerPanelProps {
 }
 
 const NAV_ITEMS: { key: PanelSection; labelKey: string; icon: string }[] = [
+  { key: 'workbench', labelKey: 'workbench.title', icon: '▦' },
   { key: 'dashboard', labelKey: 'nav.dashboard', icon: '📊' },
   { key: 'terminal', labelKey: 'nav.terminal', icon: '💻' },
   { key: 'files', labelKey: 'nav.files', icon: '📂' },
@@ -82,8 +91,12 @@ const NAV_ITEMS: { key: PanelSection; labelKey: string; icon: string }[] = [
   { key: 'discussions', labelKey: 'nav.discussions', icon: '💬' },
 ]
 
-export default function ServerPanel({ sessionId, connHost, connUsername, initialSection = 'dashboard', jumpToPath, setJumpToPath, termRef, onStartUpload, onUploadComplete, appSettings, onToggleAutoReconnect, onUpdateSettings, onShowToast }: ServerPanelProps) {
+export default function ServerPanel({ serverName, isCurrent, sessionId, connHost, connUsername, initialSection = 'dashboard', jumpToPath, setJumpToPath, termRef, onStartUpload, onUploadComplete, appSettings, onToggleAutoReconnect, onUpdateSettings, onShowToast }: ServerPanelProps) {
   const { t } = useTranslation()
+  const [chat, setChat] = useState(false)
+  const alerts = useRef<AlertHandle>(null)
+  const [alertRevision, setAlertRevision] = useState(0)
+  useEffect(() => { setChat(false) }, [isCurrent, sessionId])
   const [activeSection, setActiveSectionRaw] = useState<PanelSection>((initialSection && NAV_ITEMS.some(s => s.key === initialSection) ? initialSection : 'dashboard') as PanelSection)
   const cdHereRef = useRef<string | null>(null)
   const fileBrowserRef = useRef<FileBrowserHandle | null>(null)
@@ -155,19 +168,28 @@ export default function ServerPanel({ sessionId, connHost, connUsername, initial
   }, [onUploadComplete, handleUploadComplete])
 
   const renderContent = () => {
+    const name = serverName || connHost || ''
+    const check = isCurrent && sessionId && <Fragment key={sessionId}>
+      <Inspection sessionId={sessionId} name={name} />
+      <ResourceDiagnosis sessionId={sessionId} name={name} />
+    </Fragment>
     switch (activeSection) {
+      case 'workbench':
+        return isCurrent && sessionId && <Workbench key={sessionId} sessionId={sessionId} name={name}
+          alertRevision={alertRevision} onView={(domain, view) => alerts.current?.show(domain, view)}
+          onChat={() => setChat(true)} />
       case 'dashboard':
-        return <Dashboard sessionId={sessionId} onNavigate={handleNavigate} />
+        return <Dashboard sessionId={sessionId} onNavigate={handleNavigate} check={check} />
       case 'nginx':
         return <NginxPanel sessionId={sessionId} />
       // case 'php':
       //   return <PhpPanel sessionId={sessionId} />
       case 'logs':
-        return <SiteLogsPanel sessionId={sessionId} />
+        return <SiteLogsPanel sessionId={sessionId} active={isCurrent} />
       case 'ssl':
-        return <SslPanel sessionId={sessionId} />
+        return <SslPanel sessionId={sessionId} active={isCurrent} />
       case 'monitor':
-        return <MonitorPanel sessionId={sessionId} />
+        return <MonitorPanel sessionId={sessionId} check={check} />
       case 'firewall':
         return <FirewallPanel sessionId={sessionId} />
       case 'port':
@@ -198,7 +220,19 @@ export default function ServerPanel({ sessionId, connHost, connUsername, initial
 
   return (
     <div className="server-panel">
+      {chat && isCurrent && sessionId && <OpsChat sessionId={sessionId} name={serverName || connHost || ''} onClose={() => setChat(false)} />}
       <nav className="sp-nav">
+        <button className="sp-nav-item ops-chat-entry" onClick={() => {
+          if (!sessionId || !isCurrent) { onShowToast?.(t('common.connectFirst')); return }
+          setChat(true)
+        }}>
+          <span className="sp-nav-icon">✦</span>
+          <span className="sp-nav-label">{t('chat.title')}</span>
+        </button>
+        {sessionId && isCurrent && <Troubleshoot key={'guide-' + sessionId} sessionId={sessionId} name={serverName || connHost || ''} />}
+        {sessionId && <AlertCenter key={sessionId} ref={alerts} sessionId={sessionId} current={!!isCurrent}
+          onChecked={() => setAlertRevision(v => v + 1)}
+          name={serverName || connHost || ''} notify={onShowToast} />}
         {NAV_ITEMS.map(item => (
           <button
             key={item.key}

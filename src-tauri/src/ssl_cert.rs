@@ -892,7 +892,7 @@ echo "PROBE_DONE"
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs() as i64;
-        (p.not_after_epoch - now) / 86_400
+        days_until_expiry(p.not_after_epoch, now)
     } else {
         -1
     };
@@ -902,7 +902,7 @@ echo "PROBE_DONE"
     Ok(p)
 }
 
-fn parse_san(raw: &str) -> Vec<String> {
+pub(crate) fn parse_san(raw: &str) -> Vec<String> {
     raw.split(',')
         .map(|s| s.trim())
         .filter_map(|s| s.strip_prefix("DNS:").or_else(|| s.strip_prefix("DNS :")))
@@ -912,7 +912,7 @@ fn parse_san(raw: &str) -> Vec<String> {
 }
 
 /// 证书 SAN 是否覆盖某个域名（支持 `*.example.com` 通配一级）。
-fn cert_covers(sans: &[String], domain: &str) -> bool {
+pub(crate) fn cert_covers(sans: &[String], domain: &str) -> bool {
     let d = domain.trim().to_ascii_lowercase();
     if d.is_empty() {
         return true;
@@ -1014,12 +1014,17 @@ fn finish_info(mut info: SslCertInfo, raw: &[String]) -> SslCertInfo {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs() as i64;
-        (probe.not_after_epoch - now) / 86_400
+        days_until_expiry(probe.not_after_epoch, now)
     } else {
         -1
     };
     info.source = detect_source(&info);
     info
+}
+
+pub(crate) fn days_until_expiry(end:i64, now:i64) -> i64 {
+    let left = (end - now).max(0);
+    left / 86_400 + i64::from(left % 86_400 != 0)
 }
 
 fn detect_source(info: &SslCertInfo) -> String {

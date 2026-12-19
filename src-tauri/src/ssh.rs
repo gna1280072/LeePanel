@@ -102,6 +102,7 @@ pub struct ForwardedTcpip {
 }
 
 pub struct SshHandler {
+    verified_key: Arc<std::sync::OnceLock<String>>,
     /// Remote-forward registrations: server listen port -> tunnel receiver.
     /// The server names the port in server_channel_open_forwarded_tcpip.
     pub forwarded_reg: Arc<std::sync::Mutex<HashMap<u32, mpsc::UnboundedSender<ForwardedTcpip>>>>,
@@ -211,7 +212,13 @@ impl Handler for SshHandler {
     ) -> Result<bool, Self::Error> {
         // TOFU known_hosts verification; no verifier → reject (secure default).
         match &self.host_key_verifier {
-            Some(v) => v.check(server_public_key).await,
+            Some(v) => {
+                let trusted = v.check(server_public_key).await?;
+                if trusted {
+                    let _ = self.verified_key.set(server_public_key.fingerprint());
+                }
+                Ok(trusted)
+            }
             None => Ok(false),
         }
     }
@@ -254,6 +261,12 @@ struct ChannelOpen {
 
 #[derive(Clone)]
 pub struct SshSession {
+    pub alert_check: Arc<Mutex<()>>,
+    pub verified_key: Arc<std::sync::OnceLock<String>>,
+    pub ai_epoch: uuid::Uuid,
+    pub guide: Arc<std::sync::Mutex<Option<crate::ai::inspection::guide::Guide>>>,
+    pub fleet_sample: Arc<std::sync::Mutex<Option<crate::ai::alerts::overview::risk::Sample>>>,
+    pub ai: Arc<std::sync::Mutex<crate::ai::Slot>>,
     pub handle: Arc<Mutex<client::Handle<SshHandler>>>,
     pub input_tx: mpsc::Sender<Vec<u8>>,
     pub resize_tx: mpsc::Sender<(u32, u32)>,
@@ -356,7 +369,9 @@ impl SshManager {
         // "try to decrypt", which misparses unencrypted PKCS#8 keys (DER tag error at byte 2)
         let passphrase = passphrase.filter(|p| !p.is_empty());
         let pending = app_handle.state::<HostKeyPending>().inner().clone();
+        let verified_key = Arc::new(std::sync::OnceLock::new());
         let handler = SshHandler {
+            verified_key: verified_key.clone(),
             forwarded_reg: Arc::new(std::sync::Mutex::new(HashMap::new())),
             host_key_verifier: Some(HostKeyVerifier {
                 app_handle: app_handle.clone(),
@@ -547,6 +562,12 @@ impl SshManager {
         };
 
         let session = SshSession {
+            alert_check: Default::default(),
+            verified_key,
+            ai_epoch: uuid::Uuid::new_v4(),
+            guide: Default::default(),
+            fleet_sample: Default::default(),
+            ai: Default::default(),
             handle,
             input_tx,
             resize_tx,

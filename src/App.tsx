@@ -844,7 +844,8 @@ function App() {
       ]).then(([sid, savedPanel]) => {
         if (existing) {
           // ponytail: reconnect to existing disconnected tab — update sessionId, keep tab
-          setSessions(prev => prev.map(s => s.configId === conn.id ? { ...s, sessionId: sid } : s))
+          setSessions(prev => prev.map(s => s.configId === conn.id
+            ? { ...s, sessionId: sid, name: conn.name || conn.host, hostKey, username } : s))
         } else {
           const newSession: ActiveSession = {
             configId: conn.id,
@@ -954,7 +955,13 @@ function App() {
       {sidebarVisible && (
         <>
           <div style={{ width: sidebarWidth, minWidth: sidebarWidth, flexShrink: 0, display: 'flex', position: 'relative' }}>
-            <Sidebar onSelect={handleSelectConnection} onConnect={handleDirectConnect} onNew={() => {}} onCreateConnection={handleCreateConnection} refreshKey={sidebarRefreshKey} connectedIds={Array.from(connectedConfigIds)} connectingServerId={connectingServerId} activeConfigId={activeConfigId} onManageHostKeys={() => setShowHostKeysDialog(true)} />
+            <Sidebar onSelect={handleSelectConnection} onConnect={handleDirectConnect} onNew={() => {}} onCreateConnection={handleCreateConnection} refreshKey={sidebarRefreshKey} connectedIds={Array.from(connectedConfigIds)} connectingServerId={connectingServerId} activeConfigId={activeConfigId} onManageHostKeys={() => setShowHostKeysDialog(true)}
+              sessions={sessions.map(s => ({
+                id: s.configId, sessionId: s.sessionId, name: s.name,
+                address: s.username + '@' + s.hostKey.replace(/_(\d+)$/, ':$1'),
+                reconnecting: reconnectingSessions.has(s.configId),
+              }))}
+              onActivate={setActiveConfigId} />
             {/* Sidebar Toggle Button */}
             <button 
               className="sidebar-toggle-btn visible"
@@ -1174,6 +1181,9 @@ function App() {
             {sessions.map(s => (
               <div key={s.configId + s.sessionId} style={{ display: s.configId === activeConfigId ? 'block' : 'none', height: '100%' }}>
                 <ServerPanel
+                  isCurrent={s.configId === activeConfigId && connectedConfigIds.has(s.configId) && !reconnectingSessions.has(s.configId)}
+                  serverName={s.name}
+                  onShowToast={showToast}
                   sessionId={s.sessionId}
                   connHost={s.hostKey}
                   connUsername={s.username}

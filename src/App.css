@@ -3625,6 +3625,7 @@ body.dragging-files * {
 .sp-nav {
   width: 160px;
   flex-shrink: 0;
+  overflow-y: auto;
   background: var(--bg-panel);
   border-right: 1px solid var(--bg-subtle);
   padding: 12px 0;
@@ -3635,6 +3636,7 @@ body.dragging-files * {
 
 .sp-nav-item {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   padding: 8px 16px;
